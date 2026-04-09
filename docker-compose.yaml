@@ -1,0 +1,19 @@
+services:
+  openclaw:
+    image: openclaw_preservado:v1
+    container_name: openclaw_instance
+    # Esto mantiene el contenedor abierto aunque el proceso quiera irse al fondo
+    tty: true 
+    stdin_open: true
+    restart: always
+    network_mode: "host"
+    volumes:
+      - .:/app
+      - ~/.openclaw:/root/.openclaw
+    environment:
+      - MODEL=gemma4
+      - OLLAMA_URL=http://163.192.114.190:11435
+      - OPENCLAW_GATEWAY_PORT=10424
+      - OPENCLAW_GATEWAY_HOST=0.0.0.0
+    # Usamos 'gateway dev' porque es el único que no intenta usar systemd
+    command: openclaw gateway run 
