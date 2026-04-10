@@ -2,8 +2,7 @@ services:
   openclaw:
     image: openclaw_preservado:v1
     container_name: openclaw_instance
-    # Esto mantiene el contenedor abierto aunque el proceso quiera irse al fondo
-    tty: true 
+    tty: true
     stdin_open: true
     restart: always
     network_mode: "host"
@@ -11,9 +10,13 @@ services:
       - .:/app
       - ~/.openclaw:/root/.openclaw
     environment:
-      - MODEL=gemma4
+      - MODEL=ollama/gemma4
       - OLLAMA_URL=http://163.192.114.190:11435
       - OPENCLAW_GATEWAY_PORT=10424
-      - OPENCLAW_GATEWAY_HOST=0.0.0.0
-    # Usamos 'gateway dev' porque es el único que no intenta usar systemd
-    command: openclaw gateway run 
+      # ESTAS LÍNEAS SOLUCIONAN EL ERROR:
+      - OPENCLAW_AGENT_TIMEOUT=0             # Desactiva el timeout del agente
+      - OPENCLAW_LLM_IDLE_TIMEOUT=0         # Desactiva el timeout de espera del LLM
+      - OPENCLAW_OLLAMA_KEEP_ALIVE=24h
+    # ESTO ES LO IMPORTANTE: Directo al binario, sin npm
+    entrypoint: ["/usr/local/bin/openclaw"]
+    command: ["gateway", "run"]
