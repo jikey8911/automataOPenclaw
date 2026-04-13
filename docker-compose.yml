@@ -1,0 +1,47 @@
+services:
+  openclaw:
+    image: openclaw_preservado:v1
+    container_name: openclaw_instance
+    tty: true
+    stdin_open: true
+    restart: always
+    ports:
+      - "10424:10424"
+    volumes:
+      - .:/app
+      # Usamos ruta absoluta para evitar conflictos de usuario
+      - /home/ubuntu/.openclaw:/root/.openclaw
+    environment:
+      - MODEL=ollama/gemma4:latest
+      # CONEXIÓN INTERNA: Usamos el nombre del servicio 'ollama' y su puerto nativo
+      - OLLAMA_URL=http://ollama:11434
+      - OPENCLAW_GATEWAY_HOST=0.0.0.0
+      - OPENCLAW_GATEWAY_BIND=0.0.0.0
+      - OPENCLAW_GATEWAY_PORT=10424
+      - OPENCLAW_GATEWAY_MODE=local
+      # OPTIMIZACIONES DE TIEMPO (Senior Config)
+      - OPENCLAW_AGENT_TIMEOUT=0
+      - OPENCLAW_LLM_IDLE_TIMEOUT=0
+      - OPENCLAW_OLLAMA_KEEP_ALIVE=24h
+    entrypoint: [ "/usr/local/bin/openclaw" ]
+    command: [ "gateway", "run" ]
+    networks:
+      - automata_net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    ports:
+      - "11435:11434" # Tú entras por 11435, OpenClaw por 11434
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - automata_net
+
+networks:
+  automata_net:
+    driver: bridge
+
+volumes:
+  ollama_data:
